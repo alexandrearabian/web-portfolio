@@ -1,5 +1,11 @@
 export const translations = {
   en: {
+    meta: {
+      title: "Alexandre Arabian · Software Engineer in Barcelona",
+      description:
+        "Software engineer in Barcelona building web apps end to end: booking systems, client sites and automation. Experience, projects and CV.",
+    },
+    skip: "Skip to content",
     nav: {
       home: "Home",
       about: "About",
@@ -17,6 +23,15 @@ export const translations = {
       reset: "Reset",
       solution: "Show solution",
       play: "Press to play",
+      sides: { white: "white", black: "black" },
+      pieces: {
+        king: "king",
+        queen: "queen",
+        rook: "rook",
+        bishop: "bishop",
+        knight: "knight",
+        pawn: "pawn",
+      },
     },
     hero: {
       role: "Software Engineer in Barcelona",
@@ -39,9 +54,11 @@ export const translations = {
         ai: "AI & automation",
       },
       aiSkills: [
+        "LLM integration",
+        "MCP servers",
+        "Agentic workflows",
+        "Python automation",
         "AI-assisted development",
-        "Workflow automation",
-        "API integration",
       ],
       languagesTitle: "Languages",
       levels: {
@@ -64,6 +81,26 @@ export const translations = {
       title: "Experience",
       roles: [
         {
+          role: "Freelance developer",
+          company: "Independent",
+          period: "Jun 2024 - Present",
+          summary:
+            "Design, build and launch websites and booking systems for clients, on my own from first call to production.",
+          details: [
+            "Recent work: a photo studio's booking system with online payments and calendar sync, and a bilingual site for a home builder.",
+            "Before that: a theatre's website run from a CMS, an online shop for an arts venture and a landing page for a consultancy.",
+          ],
+          stack: [
+            "Next.js",
+            "TypeScript",
+            "PostgreSQL",
+            "Supabase",
+            "Firebase",
+            "Sanity",
+            "Mercado Pago",
+          ],
+        },
+        {
           role: "Process optimization analyst",
           company: "Frigorífico Gorina",
           period: "Apr 2026 - Aug 2026",
@@ -79,23 +116,20 @@ export const translations = {
           company: "Globalthy",
           period: "Apr 2025 - Apr 2026",
           summary:
-            "Took a web platform from scratch to production as its only fullstack developer.",
+            "Led the build of a healthcare platform for booking verified specialists in Spain, from scratch to production.",
           details: [
-            "Built the frontend and wired it to a MySQL database through REST APIs, with an authentication system.",
-            "Deployed it on AWS with Docker, working in Agile sprints.",
+            "Built appointment booking, video calls, messaging and Stripe payments. Over 300 clients and professionals registered.",
+            "Connected it to MySQL through REST APIs with authentication, and deployed it on AWS with Docker.",
           ],
-          stack: ["MySQL", "REST APIs", "AWS", "Docker", "GitHub"],
-        },
-        {
-          role: "Freelance developer",
-          company: "Independent",
-          period: "May 2024 - Apr 2025",
-          summary: "Designed and delivered three web projects for clients.",
-          details: [
-            "An institutional platform for a theatre, a landing page for a consultancy and an online shop for an arts venture.",
-            "Picked PostgreSQL or Firebase to fit each project, and handled design and delivery myself.",
+          stack: [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "MySQL",
+            "Stripe",
+            "AWS",
+            "Docker",
           ],
-          stack: ["PostgreSQL", "Firebase", "GitHub"],
         },
         {
           role: "Fullstack trainee",
@@ -126,10 +160,10 @@ export const translations = {
     },
     projects: {
       title: "Work",
-      intro: "A collection of professional and personal projects.",
+      intro: "Sites and apps I designed, built and put live.",
+      more: "More work",
       live: "Live site",
       code: "Code",
-      noRepos: "Projects coming soon.",
     },
     contact: {
       title: "Your move.",
@@ -165,6 +199,12 @@ export const translations = {
     },
   },
   es: {
+    meta: {
+      title: "Alexandre Arabian · Ingeniero Informático en Barcelona",
+      description:
+        "Ingeniero informático en Barcelona. Desarrollo aplicaciones web de principio a fin: sistemas de reservas, webs para clientes y automatización. Experiencia, proyectos y CV.",
+    },
+    skip: "Saltar al contenido",
     nav: {
       home: "Inicio",
       about: "Sobre mí",
@@ -182,6 +222,15 @@ export const translations = {
       reset: "Reiniciar",
       solution: "Ver solución",
       play: "Toca para jugar",
+      sides: { white: "blancas", black: "negras" },
+      pieces: {
+        king: "rey",
+        queen: "dama",
+        rook: "torre",
+        bishop: "alfil",
+        knight: "caballo",
+        pawn: "peón",
+      },
     },
     hero: {
       role: "Ingeniero Informático en Barcelona",
@@ -204,9 +253,11 @@ export const translations = {
         ai: "IA y automatización",
       },
       aiSkills: [
+        "Integración de LLM",
+        "Servidores MCP",
+        "Flujos agénticos",
+        "Automatización con Python",
         "Desarrollo asistido por IA",
-        "Automatización de flujos",
-        "Integración de APIs",
       ],
       languagesTitle: "Idiomas",
       levels: {
@@ -229,6 +280,26 @@ export const translations = {
       title: "Experiencia",
       roles: [
         {
+          role: "Desarrollador freelance",
+          company: "Independiente",
+          period: "jun 2024 - actualidad",
+          summary:
+            "Diseño, desarrollo y lanzo webs y sistemas de reservas para clientes, por mi cuenta y de la primera llamada a producción.",
+          details: [
+            "Lo más reciente: el sistema de reservas de un estudio de fotos, con pagos online y calendario sincronizado, y la web bilingüe de una constructora.",
+            "Antes: la web de un teatro gestionada desde un CMS, una tienda online para un proyecto artístico y una landing para una consultora.",
+          ],
+          stack: [
+            "Next.js",
+            "TypeScript",
+            "PostgreSQL",
+            "Supabase",
+            "Firebase",
+            "Sanity",
+            "Mercado Pago",
+          ],
+        },
+        {
           role: "Analista de optimización de procesos",
           company: "Frigorífico Gorina",
           period: "abr 2026 - ago 2026",
@@ -245,23 +316,20 @@ export const translations = {
           company: "Globalthy",
           period: "abr 2025 - abr 2026",
           summary:
-            "Llevé una plataforma web de cero a producción como su único desarrollador fullstack.",
+            "Lideré el desarrollo de una plataforma sanitaria para reservar citas con especialistas verificados en España, de cero a producción.",
           details: [
-            "Construí el frontend y lo conecté a una base de datos MySQL mediante APIs REST, con un sistema de autenticación.",
-            "La desplegué en AWS con Docker, trabajando en sprints ágiles.",
+            "Desarrollé la reserva de citas, las videollamadas, la mensajería y los pagos con Stripe. Más de 300 clientes y profesionales registrados.",
+            "La conecté a MySQL mediante APIs REST con autenticación, y la desplegué en AWS con Docker.",
           ],
-          stack: ["MySQL", "APIs REST", "AWS", "Docker", "GitHub"],
-        },
-        {
-          role: "Desarrollador freelance",
-          company: "Independiente",
-          period: "may 2024 - abr 2025",
-          summary: "Diseñé y entregué tres proyectos web para clientes.",
-          details: [
-            "Una plataforma institucional para un teatro, una landing para una consultora y una tienda online para un proyecto artístico.",
-            "Elegí PostgreSQL o Firebase según cada proyecto, y me encargué del diseño y de la entrega.",
+          stack: [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "MySQL",
+            "Stripe",
+            "AWS",
+            "Docker",
           ],
-          stack: ["PostgreSQL", "Firebase", "GitHub"],
         },
         {
           role: "Fullstack trainee",
@@ -293,10 +361,10 @@ export const translations = {
     },
     projects: {
       title: "Proyectos",
-      intro: "Una colección de proyectos profesionales y personales.",
+      intro: "Webs y apps que diseñé, desarrollé y publiqué.",
+      more: "Más proyectos",
       live: "Ver web",
       code: "Código",
-      noRepos: "Próximamente.",
     },
     contact: {
       title: "Tu turno.",
@@ -348,6 +416,8 @@ export type Role = {
 };
 
 type TranslationStructure = {
+  meta: { title: string; description: string };
+  skip: string;
   nav: {
     home: string;
     about: string;
@@ -365,6 +435,11 @@ type TranslationStructure = {
     reset: string;
     solution: string;
     play: string;
+    sides: Record<"white" | "black", string>;
+    pieces: Record<
+      "king" | "queen" | "rook" | "bishop" | "knight" | "pawn",
+      string
+    >;
   };
   hero: {
     role: string;
@@ -397,9 +472,9 @@ type TranslationStructure = {
   projects: {
     title: string;
     intro: string;
+    more: string;
     live: string;
     code: string;
-    noRepos: string;
   };
   contact: {
     title: string;

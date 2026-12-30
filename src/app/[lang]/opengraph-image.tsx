@@ -1,13 +1,16 @@
 import { ImageResponse } from "next/og";
 import { PIECE_SETS } from "~/lib/pieces";
+import { isLanguage, LANGUAGES } from "~/lib/language";
 import { translations } from "~/lib/translations";
+
+// One card per language, drawn at build time.
+export const generateStaticParams = () => LANGUAGES.map((lang) => ({ lang }));
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Alexandre Arabian, Software Engineer in Barcelona";
 
 const NAME = "Alexandre Arabian";
-const ROLE = translations.en.hero.role;
 
 // The site's fonts, subset to the text drawn. Built once at build time; if
 // Google Fonts can't be reached the card still renders in the default font.
@@ -27,7 +30,13 @@ async function font(family: string, text: string) {
 
 // The link preview: name and role beside a corner of the wooden board, the
 // knight on its centre square.
-export default async function OpengraphImage() {
+export default async function OpengraphImage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const ROLE = translations[isLanguage(lang) ? lang : "en"].hero.role;
   const [serif, sans] = await Promise.all([
     font("Instrument+Serif", NAME),
     font("Geist:wght@500", ROLE),

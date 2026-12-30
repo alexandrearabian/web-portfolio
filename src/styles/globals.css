@@ -8,8 +8,6 @@
 @theme {
   --font-display: var(--font-instrument-serif), Georgia, serif;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* The hero's entrance, in CSS so it starts on first paint instead of
@@ -41,6 +39,55 @@
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+
+  /* The knight is dropped onto the board and settles; the squares' labels
+     pop up after it. Backwards only: once done they let go, so hovering
+     and the move can style the same elements. */
+  --animate-land: land 0.75s backwards;
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: translateY(-55%);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    45% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    68% {
+      transform: translateY(-7%);
+      animation-timing-function: ease-in;
+    }
+  }
+  --animate-pop: pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(0.6rem) scale(0.8);
+    }
+  }
+
+  /* The 404's king tips over and rocks to a stop. */
+  --animate-topple: topple 1.3s ease-in-out 0.4s both;
+  @keyframes topple {
+    from {
+      rotate: 0deg;
+      animation-timing-function: ease-in;
+    }
+    35% {
+      rotate: -50deg;
+    }
+    55% {
+      rotate: -32deg;
+    }
+    76% {
+      rotate: -41deg;
+    }
+    to {
+      rotate: -38deg;
     }
   }
 
@@ -177,6 +224,77 @@
   }
 }
 
+/* Room: a section below the board (components/room.tsx).
+   In: it appears at once (its background matches the square that just
+   filled the screen) and its content rises. Out: it stays as it is while
+   the board folds it into the square, then hides, and the content resets
+   so the rise plays again next time. --fold is longer than the board's way
+   home. */
+.room {
+  --fold: 0.8s;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 10ms var(--fold),
+    visibility 0s var(--fold);
+}
+.room:not([data-active], [data-warm]) {
+  display: none;
+}
+.room[data-revealed] {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+.room-content {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 0s var(--fold),
+    translate 0s var(--fold);
+}
+.room[data-revealed] .room-content {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 0.3s ease-out,
+    translate 0.6s var(--ease-out-expo);
+}
+
+/* Scroll entrances (lib/reveal.ts sets data-in when an element is first
+   seen; --i staggers a group). */
+[data-js] [data-reveal="true"]:not([data-in]) {
+  opacity: 0;
+}
+[data-reveal="true"][data-in] {
+  animation: fade-up 0.6s var(--ease-out-expo) calc(var(--i, 0) * 80ms)
+    backwards;
+}
+
+/* A heading: its piece is set down, the words follow, the line is drawn. */
+[data-js]
+  [data-reveal="heading"]:not([data-in])
+  :is(.heading-piece, .heading-text, .heading-rule) {
+  opacity: 0;
+}
+[data-reveal="heading"][data-in] {
+  .heading-piece {
+    animation: land 0.6s 0.1s backwards;
+  }
+  .heading-text {
+    animation: fade-up 0.6s var(--ease-out-expo) 0.05s backwards;
+  }
+  .heading-rule {
+    animation: draw 0.9s var(--ease-out-expo) 0.2s backwards;
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -184,6 +302,7 @@
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
 

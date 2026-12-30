@@ -1,16 +1,14 @@
-import { getRepos } from "./actions/getRepos";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "~/lib/contact";
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_URL } from "~/lib/contact";
 import { translations } from "~/lib/translations";
 
-import HomePage from "./client-page";
+import HomePage from "./home";
 
-// Only About is in the first HTML (the other sections render when opened
-// from the board), so search engines get the essentials as structured data.
 const { about, experience } = translations.en;
 const person = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Alexandre Arabian",
+  url: SITE_URL,
   jobTitle: "Software Engineer",
   email: `mailto:${EMAIL}`,
   address: {
@@ -26,9 +24,7 @@ const person = {
   knowsLanguage: about.languages.map((item) => item.name),
 };
 
-export default async function page() {
-  const repos = await getRepos();
-
+export default function Page() {
   return (
     <>
       <script
@@ -38,7 +34,7 @@ export default async function page() {
           __html: JSON.stringify(person).replace(/</g, "\\u003c"),
         }}
       />
-      <HomePage repos={repos} />
+      <HomePage />
     </>
   );
 }

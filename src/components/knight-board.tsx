@@ -1,8 +1,8 @@
 "use client";
 
-import { animate } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "~/contexts/LanguageContext";
+import { reducedMotion, tween } from "~/lib/tween";
 import { cn } from "~/lib/utils";
 import { ChessPiece, type PieceType } from "./chess-piece";
 
@@ -122,8 +122,8 @@ export function KnightBoard({
 
   // The board's projected geometry, measured once and reused: reading
   // layout on every scroll frame (between style writes) is what made the
-  // move stutter on phones. Cleared on resize, on layout changes and while
-  // the board is still sliding in; the next paint measures again. Every
+  // move stutter on phones. Cleared on resize, on layout changes and once
+  // the board has slid in; the next paint measures again. Every
   // position is relative to the pinned screen (the cover's box).
   type Geometry = {
     sq: number;
@@ -210,7 +210,11 @@ export function KnightBoard({
       piece.style.visibility = "visible";
       piece.style.transform = `translate(${x - ox - size / 2}px, ${foot - oy - size * 0.92 + drop}px) scale(${size / base})`;
       piece.style.clipPath = sink > 0 ? `inset(0 0 ${8 + sink * 92}% 0)` : "";
-      bobRef.current!.classList.toggle("animate-bob", t === 0);
+      const bob = bobRef.current!;
+      bob.classList.toggle("animate-bob", t === 0);
+      // In the air it leans the way it's going, and straightens to land.
+      const lean = Math.sign(spot.col - CENTRE.col) * arc * 9;
+      bob.style.rotate = lean ? `${lean}deg` : "";
       // The label and move dot of the square it's heading for make way.
       [labelRefs, moveDotRefs].forEach((refs) =>
         refs.current.forEach((el, n) => {
@@ -284,7 +288,7 @@ export function KnightBoard({
       const tint = room?.querySelector<HTMLElement>("[data-fold-tint]");
       const open = HOP + SINK; // below this the square has closed
       if (!g || !room || !tint || !g.spots[i]?.length || from <= open) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (reducedMotion()) return;
       const { w, h } = g;
       const to = g.spots[i]!;
 
@@ -357,7 +361,7 @@ export function KnightBoard({
     }
   }, []);
 
-  // Scroll through the runway drives the move to About.
+  // Scroll through the runway drives the move to the open section.
   useEffect(() => {
     let raf = 0;
     let onBoard: boolean | undefined;
@@ -454,12 +458,9 @@ export function KnightBoard({
       busy.current = true;
       const root = document.documentElement;
       root.style.overflow = "hidden";
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      await animate(from, to, {
-        duration: reduce ? 0 : duration,
-        ease: "linear",
-        onUpdate: (t) => paint(active.current, t),
-      });
+      await tween(from, to, reducedMotion() ? 0 : duration, (t) =>
+        paint(active.current, t),
+      );
       scrollTo({ top: top(), behavior: "instant" });
       await inputSettled();
       root.style.overflow = "";
@@ -518,14 +519,13 @@ export function KnightBoard({
     blocked.forEach((type) =>
       addEventListener(type, block, { passive: false }),
     );
-    // The board slides in and fonts settle after mount: keep measuring
-    // while that happens.
+    // The board slides in after mount: measure again once it's in place.
+    // (Until then the knight, which slides with it, is already right.)
+    const scene = sceneRef.current;
     const ro = new ResizeObserver(remeasure);
-    if (sceneRef.current) ro.observe(sceneRef.current);
-    const settle = setInterval(remeasure, 50);
-    const stopSettling = setTimeout(() => clearInterval(settle), 1600);
-    // Web fonts can land later than that and move the board (the intro
-    // above it changes height).
+    if (scene) ro.observe(scene);
+    scene?.addEventListener("animationend", remeasure);
+    // Web fonts can move the board (the intro above it changes height).
     void document.fonts?.ready.then(remeasure);
     return () => {
       cancelAnimationFrame(raf);
@@ -535,8 +535,7 @@ export function KnightBoard({
       blocked.forEach((type) => removeEventListener(type, block));
       document.documentElement.style.overflow = "";
       ro.disconnect();
-      clearInterval(settle);
-      clearTimeout(stopSettling);
+      scene?.removeEventListener("animationend", remeasure);
       clearTimeout(leaving);
     };
   }, [paint, foldCard, sections, onBoardChange, onActiveChange, arrive, leave]);
@@ -553,24 +552,20 @@ export function KnightBoard({
       setSelected(false);
       const root = document.documentElement;
       root.style.overflow = "hidden";
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce = reducedMotion();
       const now = progress.current;
+      // The board may still be sliding in: aim at where it is now.
+      if (now === 0) geometry.current = null;
       if (now > 0 && from === 0) {
         if (i === active.current) from = now;
         else
-          await animate(now, 0, {
-            duration: reduce ? 0 : now * 0.5,
-            ease: "linear",
-            onUpdate: (t) => paint(active.current, t),
-          });
+          await tween(now, 0, reduce ? 0 : now * 0.5, (t) =>
+            paint(active.current, t),
+          );
       }
       // Swap the section in now; it renders hidden while the move plays.
       onActiveChange((active.current = i));
-      await animate(from, 1, {
-        duration: reduce ? 0 : (1 - from) * 0.95,
-        ease: "linear",
-        onUpdate: (t) => paint(i, t),
-      });
+      await tween(from, 1, reduce ? 0 : (1 - from) * 0.95, (t) => paint(i, t));
       root.style.overflow = "";
       // Section top flush with the screen top (ignoring scroll-margin), so
       // the square and the background it becomes line up exactly.
@@ -597,11 +592,16 @@ export function KnightBoard({
       history.pushState(null, "", `#${sections[start]!.id}`);
       pushed.current = true;
       onActiveChange((active.current = start));
+      // Busy until it lands: a frame drawn before that sees the page still
+      // on the board, and would go back to it.
+      busy.current = true;
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
+          document.documentElement.style.overflow = "";
           const section = document.getElementById(sections[start]!.id);
           if (section)
             scrollTo({ top: section.offsetTop, behavior: "instant" });
+          busy.current = false;
         }),
       );
     }
@@ -680,6 +680,7 @@ export function KnightBoard({
   return (
     <div
       ref={runwayRef}
+      id="board"
       className="relative [&[data-idle]_*]:[animation-play-state:paused]"
       // Two screens of scroll play the whole move (see -mt on the
       // section): enough distance that a flick doesn't fly straight past
@@ -781,8 +782,10 @@ export function KnightBoard({
                     onClick={() => void move(i)}
                     aria-label={`${t.rail.jump} ${t.nav[section.id]}`}
                     className={cn(
-                      "bg-square-dark group relative transition-[transform,box-shadow] duration-300 ease-out outline-none [transform-style:preserve-3d] hover:[transform:translateZ(var(--edge))] hover:bg-[var(--square-hover)] hover:shadow-[0_10px_24px_-6px_rgb(0_0_0/0.45)] focus-visible:[transform:translateZ(var(--edge))] focus-visible:bg-[var(--square-hover)] focus-visible:shadow-[0_10px_24px_-6px_rgb(0_0_0/0.45)]",
-                      dragOver === i && "bg-[var(--square-hover)]",
+                      "group relative transition-[transform,box-shadow] duration-300 ease-out outline-none [transform-style:preserve-3d] hover:[transform:translateZ(var(--edge))] hover:bg-[var(--square-hover)] hover:shadow-[0_10px_24px_-6px_rgb(0_0_0/0.45)] focus-visible:[transform:translateZ(var(--edge))] focus-visible:bg-[var(--square-hover)] focus-visible:shadow-[0_10px_24px_-6px_rgb(0_0_0/0.45)]",
+                      dragOver === i
+                        ? "bg-[var(--square-hover)]"
+                        : "bg-square-dark",
                     )}
                   >
                     <Corners />
@@ -808,8 +811,10 @@ export function KnightBoard({
                       }}
                       aria-hidden
                       className={cn(
-                        "absolute inset-[34%] rounded-full bg-black/20 transition-[scale,background-color] duration-200",
-                        showMoves ? "scale-125 bg-black/30" : "scale-100",
+                        "absolute inset-[34%] rounded-full transition-[scale,background-color] duration-200",
+                        showMoves
+                          ? "scale-125 bg-black/30"
+                          : "scale-100 bg-black/20",
                       )}
                     />
                     {/* The label stands on the square's far edge, facing
@@ -829,7 +834,9 @@ export function KnightBoard({
                         }}
                         // White pills in both themes: they sit on the wooden
                         // board, which stays wood-coloured either way.
-                        className="absolute bottom-0 left-0 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/95 py-1 pr-3 pl-1.5 text-xs font-medium whitespace-nowrap text-[#2b1d12] shadow-[0_6px_16px_-8px_rgb(0_0_0/0.45)] ring-[var(--square-hover)] transition-[translate,scale,box-shadow] duration-300 group-hover:-translate-y-2 group-hover:scale-110 group-hover:ring-2 group-focus-visible:-translate-y-2 group-focus-visible:scale-110 group-focus-visible:ring-2 sm:text-sm md:gap-1.5 md:py-1.5 md:pr-4 md:pl-2 md:text-base"
+                        // Pops up once the board is in, one after another.
+                        style={{ animationDelay: `${0.95 + i * 0.07}s` }}
+                        className="animate-pop absolute bottom-0 left-0 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/95 py-1 pr-3 pl-1.5 text-xs font-medium whitespace-nowrap text-[#2b1d12] shadow-[0_6px_16px_-8px_rgb(0_0_0/0.45)] ring-[var(--square-hover)] transition-[translate,scale,box-shadow] duration-300 group-hover:-translate-y-2 group-hover:scale-110 group-hover:ring-2 group-focus-visible:-translate-y-2 group-focus-visible:scale-110 group-focus-visible:ring-2 sm:text-sm md:gap-1.5 md:py-1.5 md:pr-4 md:pl-2 md:text-base"
                       >
                         <ChessPiece
                           type={section.piece}
@@ -887,8 +894,11 @@ export function KnightBoard({
               ghost && "opacity-0",
             )}
           >
-            <div ref={bobRef} className="size-full">
-              <ChessPiece type="knight" className="size-full" />
+            <div ref={bobRef} className="size-full origin-bottom">
+              {/* Set down on the board as it arrives. */}
+              <div className="animate-land size-full [animation-delay:0.6s]">
+                <ChessPiece type="knight" className="size-full" />
+              </div>
             </div>
           </button>
         </div>

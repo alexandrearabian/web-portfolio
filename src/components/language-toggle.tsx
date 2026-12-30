@@ -10,7 +10,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label={t.language.toggle}
-      className="flex font-mono text-xs uppercase"
+      className="flex text-xs font-medium uppercase"
     >
       {(["en", "es"] as const).map((lang) => (
         <button
@@ -20,7 +20,7 @@ export function LanguageToggle() {
           aria-pressed={language === lang}
           aria-label={lang === "en" ? t.language.english : t.language.spanish}
           className={cn(
-            "px-1.5 py-2 transition-colors",
+            "px-2 py-3 transition-colors",
             language === lang
               ? "text-foreground"
               : "text-muted-foreground hover:text-foreground",

@@ -4,24 +4,18 @@ import Link from "next/link";
 import { LanguageToggle } from "./language-toggle";
 import { ChessPiece } from "./chess-piece";
 import { useLanguage } from "~/contexts/LanguageContext";
+import { crossfade } from "~/lib/crossfade";
 
 // Light by default; the choice is saved (see the script in layout.tsx).
-// Where supported, the page crossfades between themes.
 function toggleTheme() {
   const root = document.documentElement;
-  const apply = () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  crossfade(() => {
     root.dataset.theme = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch {}
-  };
-  if (
-    typeof document.startViewTransition !== "function" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    apply();
-  else document.startViewTransition(apply);
+  });
+  try {
+    localStorage.setItem("theme", next);
+  } catch {}
 }
 
 export function Navbar() {
@@ -36,8 +30,10 @@ export function Navbar() {
             page, and scrolling up there plays the move in reverse. */}
         <Link
           href="/"
+          // Usually the page you're already on.
+          prefetch={false}
           onClick={(e) => {
-            if (location.pathname !== "/") return;
+            if (!document.getElementById("board")) return;
             e.preventDefault();
             scrollTo({ top: 0, behavior: "smooth" });
           }}

@@ -158,7 +158,9 @@ export function ChessPuzzle() {
     }, 550);
   };
 
-  const playing = status !== "solved" && step % 2 === 0;
+  // Not while a wrong move is being taken back: a second one would be undone
+  // along with it.
+  const playing = status !== "solved" && step % 2 === 0 && !wrong;
 
   // A white move, from a click or a drop. Impossible moves are ignored;
   // possible but wrong ones are shown, then taken back.
@@ -300,7 +302,8 @@ export function ChessPuzzle() {
             const light = (f + r) % 2 === 1;
             const highlight =
               sq === selected || sq === last?.from || sq === last?.to;
-            const own = pieces.find((p) => p.sq === sq)?.side === "white";
+            const piece = pieces.find((p) => p.sq === sq);
+            const own = piece?.side === "white";
             return (
               <button
                 key={sq}
@@ -311,7 +314,11 @@ export function ChessPuzzle() {
                   if (dragged.current) dragged.current = false;
                   else click(sq);
                 }}
-                aria-label={sq}
+                aria-label={
+                  piece
+                    ? `${sq}, ${t.puzzle.pieces[piece.type]} (${t.puzzle.sides[piece.side]})`
+                    : sq
+                }
                 className={cn(
                   "relative outline-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-white/90",
                   light ? "bg-square-light" : "bg-square-dark",
@@ -395,7 +402,9 @@ export function ChessPuzzle() {
       </div>
 
       <div className="lg:pt-2">
-        <p className="font-display text-3xl sm:text-4xl">{message}</p>
+        <p aria-live="polite" className="font-display text-3xl sm:text-4xl">
+          {message}
+        </p>
         <ol className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-lg">
           {SOLUTION.slice(0, step).map((move, n) => (
             <li key={move.san}>
